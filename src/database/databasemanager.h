@@ -157,6 +157,7 @@ public:
 
     // Supprime une catégorie. Ses transactions sont conservées (elles
     // deviennent "sans catégorie") et elle est retirée de ses budgets.
+    // Refuse la suppression si un budget ne contient que cette catégorie.
     bool   deleteCategory(qint64 id);
 
     // ----- Transactions ----------------------------------------------

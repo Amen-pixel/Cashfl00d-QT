@@ -52,8 +52,10 @@ public:
     {
         if (!m_active)
             return false;
-        m_active = false;          // après commit, plus de rollback automatique
-        return m_db.commit();
+        if (!m_db.commit())
+            return false;
+        m_active = false;
+        return true;
     }
 
 private:
@@ -286,12 +288,12 @@ bool DatabaseManager::enableForeignKeys()
 
 bool DatabaseManager::loadSchemaScript(QString &script)
 {
-    // schema.sql est embarqué dans l'exécutable via resources.qrc
+    // schema.sql est embarqué dans l'exécutable via ressources.qrc
     // (préfixe "/database", fichier "schema.sql").
     QFile file(QStringLiteral(":/database/schema.sql"));
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return fail(QStringLiteral("schema.sql introuvable dans les ressources "
-                                   "(vérifiez resources.qrc)."));
+                                   "(vérifiez ressources.qrc)."));
     }
     script = QString::fromUtf8(file.readAll());
     return true;
@@ -633,17 +635,38 @@ bool DatabaseManager::deleteCategory(qint64 id)
     if (!prepareOperation())
         return false;
 
+    DbTransaction transaction(db());
+    if (!transaction.isActive())
+        return failTransaction();
+
+    QSqlQuery lastCategoryQuery(db());
+    lastCategoryQuery.prepare(QStringLiteral(
+        "SELECT COUNT(*) FROM budget_categories bc "
+        "WHERE bc.category_id = ? "
+        "AND (SELECT COUNT(*) FROM budget_categories linked "
+        "     WHERE linked.budget_id = bc.budget_id) = 1"));
+    lastCategoryQuery.addBindValue(id);
+    if (!lastCategoryQuery.exec() || !lastCategoryQuery.next())
+        return failQuery(lastCategoryQuery);
+    if (lastCategoryQuery.value(0).toLongLong() > 0) {
+        return fail(QStringLiteral(
+            "Cette catégorie est la seule d'un budget. Supprimez ou modifiez "
+            "ce budget avant de supprimer la catégorie."));
+    }
+    lastCategoryQuery.finish();
+
     // Les clés étrangères du schéma font le reste : les transactions de
     // cette catégorie passent à "sans catégorie" (SET NULL) et la
-    // catégorie disparaît des budgets (CASCADE). Un budget qui n'avait
-    // que cette catégorie reste donc, mais vide : l'interface peut
-    // proposer de le supprimer.
+    // catégorie disparaît de ses budgets (CASCADE). La vérification
+    // ci-dessus garantit qu'aucun budget ne devient vide.
     QSqlQuery query(db());
     query.prepare(QStringLiteral("DELETE FROM categories WHERE id = ?"));
     query.addBindValue(id);
     if (!execExpectingOneRow(query, QStringLiteral("Catégorie introuvable.")))
         return false;
 
+    if (!transaction.commit())
+        return failCommit();
     notifyChanged();
     return true;
 }
@@ -659,6 +682,8 @@ bool DatabaseManager::validateTransaction(const Transaction &transaction)
         return fail(QStringLiteral("Le montant doit être un entier strictement positif (en FCFA)."));
     if (!transaction.date.isValid())
         return fail(QStringLiteral("La date de la transaction est invalide."));
+    if (transaction.categoryId != kNoId && transaction.categoryId <= 0)
+        return fail(QStringLiteral("L'identifiant de catégorie est invalide."));
     return true;
 }
 
@@ -825,6 +850,10 @@ bool DatabaseManager::validateBudgetFields(const QString &name, qint64 limitFcfa
         return fail(QStringLiteral("Le plafond doit être un entier strictement positif (en FCFA)."));
     if (categoryIds.isEmpty())
         return fail(QStringLiteral("Un budget doit contenir au moins une catégorie."));
+    for (qint64 categoryId : categoryIds) {
+        if (categoryId <= 0)
+            return fail(QStringLiteral("L'identifiant de catégorie du budget est invalide."));
+    }
     return true;
 }
 
