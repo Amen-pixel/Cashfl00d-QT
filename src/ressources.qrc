@@ -1,5 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>database/schema.sql</file>
-    </qresource>
-</RCC>
