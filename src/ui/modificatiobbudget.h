@@ -9,7 +9,6 @@
 
 class QLineEdit;
 class QListWidget;
-class QSpinBox;
 
 // Fenêtre de saisie d'un budget : nom, plafond mensuel, catégories concernées.
 class modificationbudget : public QDialog
@@ -32,6 +31,6 @@ private slots:
 
 private:
     QLineEdit *nom_;
-    QSpinBox *plafond_;
+    QLineEdit *plafond_;
     QListWidget *liste_;
 };

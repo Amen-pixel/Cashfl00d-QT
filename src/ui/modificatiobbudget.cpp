@@ -5,7 +5,8 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
-#include <QSpinBox>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 
 modificationbudget::modificationbudget(const QList<Category> &categories, QWidget *parent)
     : QDialog(parent)
@@ -15,10 +16,9 @@ modificationbudget::modificationbudget(const QList<Category> &categories, QWidge
     nom_ = new QLineEdit(this);
 
 
-    plafond_ = new QSpinBox(this);
-    plafond_->setRange(1, 2000000000);
-    plafond_->setSuffix(" FCFA");
-    plafond_->setGroupSeparatorShown(true);
+    plafond_ = new QLineEdit(this);
+    plafond_->setValidator(new QRegularExpressionValidator(
+        QRegularExpression(QStringLiteral("[0-9]{0,19}")), plafond_));
 
 
     liste_ = new QListWidget(this);
@@ -34,7 +34,7 @@ modificationbudget::modificationbudget(const QList<Category> &categories, QWidge
 
     QFormLayout *miseEnPage = new QFormLayout(this);
     miseEnPage->addRow("Nom :", nom_);
-    miseEnPage->addRow("Plafond mensuel :", plafond_);
+    miseEnPage->addRow("Plafond mensuel (FCFA) :", plafond_);
     miseEnPage->addRow("Catégories :", liste_);
     miseEnPage->addRow(boutons);
 
@@ -49,7 +49,7 @@ QString modificationbudget::nom() const
 
 qint64 modificationbudget::plafond() const
 {
-    return plafond_->value();
+    return plafond_->text().toLongLong();
 }
 
 QList<qint64> modificationbudget::categoriesChoisies() const
@@ -67,7 +67,7 @@ void modificationbudget::setValeurs(const QString &nom, qint64 plafond,
                                     const QList<qint64> &categoriesCochees)
 {
     nom_->setText(nom);
-    plafond_->setValue(static_cast<int>(plafond));
+    plafond_->setText(QString::number(plafond));
 
     for (int i = 0; i < liste_->count(); ++i) {
         QListWidgetItem *element = liste_->item(i);
@@ -81,6 +81,14 @@ void modificationbudget::validerSaisie()
     if (nom().isEmpty()) {
         QMessageBox::warning(this, "Saisie invalide", "Le nom du budget ne peut pas être vide.");
         nom_->setFocus();
+        return;
+    }
+    bool plafondValide = false;
+    const qint64 montant = plafond_->text().toLongLong(&plafondValide);
+    if (!plafondValide || montant <= 0) {
+        QMessageBox::warning(this, "Saisie invalide",
+                             "Le plafond doit être un entier strictement positif ne dépassant pas 9223372036854775807.");
+        plafond_->setFocus();
         return;
     }
     if (categoriesChoisies().isEmpty()) {

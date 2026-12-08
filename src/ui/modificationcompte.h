@@ -4,7 +4,6 @@
 #include <QString>
 
 class QLineEdit;
-class QSpinBox;
 class modification : public QDialog{
     Q_OBJECT
 
@@ -18,5 +17,5 @@ class modification : public QDialog{
     void validerSaisie();
   private:
         QLineEdit *nom_;
-        QSpinBox *solde_;
+      QLineEdit *solde_;
 };
