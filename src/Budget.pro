@@ -1,13 +1,11 @@
-QT += core gui
-QT += sql
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
-
-CONFIG += c++11
+QT += core gui sql widgets
+CONFIG += c++17
+TEMPLATE = app
+TARGET = Cashfl00d
 
 SOURCES += \
-    database/databasemanager.cpp \
     main.cpp \
-    mainwindow.cpp \
+    database/databasemanager.cpp \
     ui/categorie.cpp \
     ui/modificatiobbudget.cpp \
     ui/modificationcompte.cpp \
@@ -19,7 +17,6 @@ SOURCES += \
 
 HEADERS += \
     database/databasemanager.h \
-    mainwindow.h \
     ui/categorie.h \
     ui/modificatiobbudget.h \
     ui/modificationcompte.h \
@@ -29,17 +26,5 @@ HEADERS += \
     utils/alertebudget.h \
     utils/formatage.h
 
-FORMS += \
-    mainwindow.ui
-
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
-
 RESOURCES += ressources.qrc
-
-DISTFILES += \
-    database/schema.sql
-
-RESOURCES += \
-    Ressource.qrc
+DISTFILES += database/schema.sql
