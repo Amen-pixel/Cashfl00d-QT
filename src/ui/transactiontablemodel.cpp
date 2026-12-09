@@ -67,7 +67,7 @@ QVariant TransactionTableModel::data(const QModelIndex &index, int role) const
     // --- Vert pour les revenus, rouge pour les dépenses ---
     if (role == Qt::ForegroundRole
             && (index.column() == TypeColumn || index.column() == AmountColumn)) {
-        const QColor color(isIncome ? QStringLiteral("#1e9e5a") : QStringLiteral("#d63a4a"));
+        const QColor color(isIncome ? QStringLiteral("#00E676") : QStringLiteral("#FF2D6B"));
         return QVariant::fromValue(QBrush(color));
     }
 

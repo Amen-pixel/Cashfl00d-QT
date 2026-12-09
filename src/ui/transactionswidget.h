@@ -60,6 +60,8 @@ private:
 
     QPushButton *m_addButton;
     QPushButton *m_editButton;
+    QPushButton *m_undoButton = nullptr;
+    QList<Transaction> m_lastDeleted;   // pour « Annuler » après une suppression
     QPushButton *m_deleteButton;
     QAction *m_editAction;
     QAction *m_deleteAction;

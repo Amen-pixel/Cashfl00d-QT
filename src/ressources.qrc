@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>database/schema.sql</file>
+        <file>ui/style.qss</file>
+        <file>ui/chevron.svg</file>
     </qresource>
 </RCC>

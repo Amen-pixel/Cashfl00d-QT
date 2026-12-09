@@ -231,16 +231,40 @@ FROM budgets b;
 
 
 -- =====================================================================
+--  TABLE recurring_transactions : modèles de transactions récurrentes
+--  (loyer, salaire, abonnement...). Une fois par mois, l'application
+--  crée la vraie transaction à partir du modèle. last_applied_month
+--  ('AAAA-MM') empêche de la créer deux fois pour le même mois.
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS recurring_transactions (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    account_id         INTEGER NOT NULL
+                               REFERENCES accounts(id)
+                               ON DELETE CASCADE,
+    category_id        INTEGER REFERENCES categories(id)
+                               ON DELETE SET NULL,
+    type               TEXT    NOT NULL
+                               CHECK (type IN ('income', 'expense')),
+    amount_fcfa        INTEGER NOT NULL
+                               CHECK (amount_fcfa > 0),
+    day_of_month       INTEGER NOT NULL
+                               CHECK (day_of_month BETWEEN 1 AND 31),
+    description        TEXT    NOT NULL DEFAULT '',
+    last_applied_month TEXT    NOT NULL DEFAULT ''
+);
+
+
+-- =====================================================================
 --  DONNÉES PAR DÉFAUT : quelques catégories de départ
 --  INSERT OR IGNORE : si la catégorie existe déjà (nom UNIQUE), la
 --  ligne est ignorée au lieu de provoquer une erreur. Le script peut
 --  donc être relancé sans risque.
 -- =====================================================================
 INSERT OR IGNORE INTO categories (name, color) VALUES
-    ('Alimentation', '#4CAF50'),
-    ('Transport',    '#2196F3'),
-    ('Logement',     '#9C27B0'),
-    ('Loisirs',      '#FF9800'),
-    ('Santé',        '#F44336'),
-    ('Salaire',      '#009688'),
-    ('Autre',        '#888888');
+    ('Alimentation', '#00E676'),
+    ('Transport',    '#00B4FF'),
+    ('Logement',     '#C23BFF'),
+    ('Loisirs',      '#FF9500'),
+    ('Santé',        '#FF2D6B'),
+    ('Salaire',      '#FFD60A'),
+    ('Autre',        '#8890B5');

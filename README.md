@@ -41,6 +41,8 @@ Vocabulaire utilisé dans le projet :
 
 > Les cases seront cochées au fur et à mesure de l'avancement.
 
+Fonctionnalités ajoutées : tableau de bord (graphiques QtCharts : anneau, barres mensuelles, courbe), thème sombre / clair, import / export CSV et JSON, catégories colorées, transactions récurrentes, analyse intelligente (score de santé, prévisions, conseils), simulateur d'objectifs, rapport PDF, annulation de suppression (Ctrl+Z), réinitialisation des données.
+
 ## Technologies
 
 - **C++** avec **Qt Widgets** pour l'interface
@@ -53,10 +55,10 @@ Vocabulaire utilisé dans le projet :
 ```
 cashfl00d-qt/
 ├── README.md
-├── CMakeLists.txt          # fichier de projet (à confirmer en équipe : CMake ou .pro)
+├── Cashfl00d.pro           # fichier de projet qmake (Qt Creator)
 ├── src/
 │   ├── main.cpp
-│   ├── models/             # Transaction, Compte, Budget, Categorie
+│   ├── models/             # (prévu) — les structures sont pour l’instant dans database/databasemanager.h
 │   ├── database/           # DatabaseManager et accès aux données (SQLite)
 │   ├── ui/                 # fenêtres, dialogues et widgets
 │   └── utils/              # fonctions utilitaires (formats, dates, montants)
@@ -71,15 +73,15 @@ Tables prévues : `accounts`, `categories`, `transactions` (avec `account_id` et
 
 ## Compiler et lancer
 
-**Prérequis :** Qt 6 (Widgets, Sql, Charts) et Qt Creator. La version exacte est à confirmer en équipe : tout le monde doit utiliser la même.
+**Prérequis :** Qt 5.12 ou plus (Widgets, Sql ; Charts pour les bonus) et Qt Creator. La version exacte est à confirmer en équipe : tout le monde doit utiliser la même.
 
 1. Cloner le dépôt :
    ```bash
    git clone https://github.com/<organisation-ou-pseudo>/cashfl00d-qt.git
    cd cashfl00d-qt
    ```
-2. Ouvrir le fichier de projet dans **Qt Creator** (`CMakeLists.txt`).
-3. Choisir un kit Qt 6, puis cliquer sur **Configurer le projet**.
+2. Ouvrir le fichier de projet dans **Qt Creator** (`Cashfl00d.pro`).
+3. Choisir un kit Qt (le même pour toute l’équipe), puis cliquer sur **Configurer le projet**.
 4. Compiler et lancer avec **Ctrl + R**.
 
 ## Équipe

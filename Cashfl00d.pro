@@ -1,24 +1,74 @@
-QT       += core gui
+QT       += core gui widgets sql charts printsupport
+CONFIG   += c++17
+TEMPLATE  = app
+TARGET    = Cashfl00d
 
-greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
-
-CONFIG += c++11
-
-# You can make your code fail to compile if it uses deprecated APIs.
-# In order to do so, uncomment the following line.
-#DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
+# Permet d'écrire #include "databasemanager.h" ou "database/databasemanager.h"
+INCLUDEPATH += $$PWD/src \
+               $$PWD/src/database \
+               $$PWD/src/ui \
+               $$PWD/src/utils
 
 SOURCES += \
-    main.cpp \
-    mainwindow.cpp
+    src/ui/analysepage.cpp \
+    src/ui/chartfactory.cpp \
+    src/ui/chartspage.cpp \
+    src/ui/dashboardpage.cpp \
+    src/ui/gaugewidget.cpp \
+    src/ui/goalspage.cpp \
+    src/ui/mainwindow.cpp \
+    src/ui/recurringdialog.cpp \
+    src/ui/recurringpage.cpp \
+    src/ui/settingspage.cpp \
+    src/utils/importexport.cpp \
+    src/utils/reportexporter.cpp \
+    src/utils/statsengine.cpp \
+    src/utils/theme.cpp \
+    src/main.cpp \
+    src/database/databasemanager.cpp \
+    src/ui/categorie.cpp \
+    src/ui/modificatiobbudget.cpp \
+    src/ui/modificationcompte.cpp \
+    src/ui/pagebudget.cpp \
+    src/ui/pagecategorie.cpp \
+    src/ui/pagecompte.cpp \
+    src/ui/transactiondialog.cpp \
+    src/ui/transactionproxymodel.cpp \
+    src/ui/transactiontablemodel.cpp \
+    src/ui/transactionswidget.cpp \
+    src/utils/alertebudget.cpp \
+    src/utils/formatage.cpp \
+    src/utils/formatutils.cpp
 
 HEADERS += \
-    mainwindow.h
+    src/ui/analysepage.h \
+    src/ui/chartfactory.h \
+    src/ui/chartspage.h \
+    src/ui/dashboardpage.h \
+    src/ui/gaugewidget.h \
+    src/ui/goalspage.h \
+    src/ui/mainwindow.h \
+    src/ui/recurringdialog.h \
+    src/ui/recurringpage.h \
+    src/ui/settingspage.h \
+    src/utils/importexport.h \
+    src/utils/reportexporter.h \
+    src/utils/statsengine.h \
+    src/utils/theme.h \
+    src/database/databasemanager.h \
+    src/ui/categorie.h \
+    src/ui/modificatiobbudget.h \
+    src/ui/modificationcompte.h \
+    src/ui/pagebudget.h \
+    src/ui/pagecategorie.h \
+    src/ui/pagecompte.h \
+    src/ui/transactiondialog.h \
+    src/ui/transactionproxymodel.h \
+    src/ui/transactiontablemodel.h \
+    src/ui/transactionswidget.h \
+    src/utils/alertebudget.h \
+    src/utils/formatage.h \
+    src/utils/formatutils.h
 
-FORMS += \
-    mainwindow.ui
-
-# Default rules for deployment.
-qnx: target.path = /tmp/$${TARGET}/bin
-else: unix:!android: target.path = /opt/$${TARGET}/bin
-!isEmpty(target.path): INSTALLS += target
+RESOURCES += src/ressources.qrc
+DISTFILES += src/database/schema.sql
