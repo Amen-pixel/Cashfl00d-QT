@@ -1,21 +1,33 @@
-#ifndef MAINWINDOW_H
-#define MAINWINDOW_H
-
+#pragma once
 #include <QMainWindow>
 
-QT_BEGIN_NAMESPACE
-namespace Ui { class MainWindow; }
-QT_END_NAMESPACE
+class DatabaseManager;
+class GaugeWidget;
+class QLabel;
+class QPushButton;
+class QStackedWidget;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
-    ~MainWindow();
+    explicit MainWindow(DatabaseManager *db, QWidget *parent = nullptr);
+
+private slots:
+    void showPage(int index);
+    void refreshSummary();
 
 private:
-    Ui::MainWindow *ui;
+    QWidget *wrap(const QString &title, QWidget *body);
+    QWidget *makeKpi(const QString &objectName, const QString &title, QLabel **valueLabel);
+
+    DatabaseManager *m_db;
+    QStackedWidget *m_stack = nullptr;
+    QList<QPushButton *> m_navButtons;
+    QLabel *m_incomeLabel = nullptr;
+    QLabel *m_expenseLabel = nullptr;
+    QLabel *m_balanceLabel = nullptr;
+    QLabel *m_leftLabel = nullptr;
+    GaugeWidget *m_gauge = nullptr;
 };
-#endif // MAINWINDOW_H

@@ -22,6 +22,7 @@
 
 #include "formatutils.h"
 #include "transactiondialog.h"
+#include "importexport.h"
 #include "transactionproxymodel.h"
 #include "transactiontablemodel.h"
 
@@ -51,21 +52,47 @@ void TransactionsWidget::buildUi()
 {
     // --- Boutons d'action ---
     m_addButton = new QPushButton(tr("Ajouter"), this);
+    m_addButton->setObjectName(QStringLiteral("primaryButton"));
     m_addButton->setShortcut(QKeySequence(QStringLiteral("Ctrl+N")));
     m_editButton = new QPushButton(tr("Modifier"), this);
+    m_editButton->setObjectName(QStringLiteral("infoButton"));
     m_deleteButton = new QPushButton(tr("Supprimer"), this);
+    m_deleteButton->setObjectName(QStringLiteral("dangerButton"));
+    m_undoButton = new QPushButton(tr("Annuler (Ctrl+Z)"), this);
+    m_undoButton->setObjectName(QStringLiteral("warnButton"));
+    m_undoButton->setShortcut(QKeySequence(QStringLiteral("Ctrl+Z")));
+    m_undoButton->setEnabled(false);
+    QPushButton *exportCsvButton = new QPushButton(tr("Exporter CSV"), this);
+    exportCsvButton->setObjectName(QStringLiteral("violetButton"));
+    QPushButton *importCsvButton = new QPushButton(tr("Importer CSV"), this);
 
     QHBoxLayout *actionsLayout = new QHBoxLayout;
     actionsLayout->addWidget(m_addButton);
     actionsLayout->addWidget(m_editButton);
     actionsLayout->addWidget(m_deleteButton);
+    actionsLayout->addWidget(m_undoButton);
+    actionsLayout->addWidget(exportCsvButton);
+    actionsLayout->addWidget(importCsvButton);
     actionsLayout->addStretch();
+
+    connect(m_undoButton, &QPushButton::clicked, this, [this]() {
+        while (!m_lastDeleted.isEmpty()) {
+            const Transaction t = m_lastDeleted.takeLast();
+            if (m_db->addTransaction(t) < 0) {
+                QMessageBox::warning(this, tr("Annulation impossible"), m_db->lastError());
+                break;
+            }
+        }
+        m_undoButton->setEnabled(false);
+    });
+    connect(exportCsvButton, &QPushButton::clicked, this, [this]() { ImportExport::exportCsvDialog(m_db, this); });
+    connect(importCsvButton, &QPushButton::clicked, this, [this]() { ImportExport::importCsvDialog(m_db, this); });
 
     // --- Bandeau d'avertissement (visible seulement s'il n'y a aucun compte) ---
     m_warningLabel = new QLabel(
         tr("Aucun compte n'existe encore : créez d'abord un compte pour pouvoir ajouter des transactions."), this);
     m_warningLabel->setWordWrap(true);
-    m_warningLabel->setStyleSheet(QStringLiteral("color: #d68a00; font-weight: bold;"));
+    m_warningLabel->setStyleSheet(QStringLiteral("color: #FF9500; font-weight: 700;"));
     m_warningLabel->hide();
 
     // --- Panneau de recherche et de filtres ---
@@ -134,7 +161,9 @@ void TransactionsWidget::buildUi()
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);   // plusieurs lignes possibles
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);       // on modifie via le dialogue
-    m_table->setAlternatingRowColors(true);
+    m_table->setAlternatingRowColors(false);
+    m_table->setShowGrid(false);
+    m_table->setFocusPolicy(Qt::StrongFocus);
     m_table->verticalHeader()->hide();
     m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(TransactionTableModel::DescriptionColumn, QHeaderView::Stretch);
@@ -152,7 +181,7 @@ void TransactionsWidget::buildUi()
 
     // --- Résumé en bas ---
     m_summaryLabel = new QLabel(this);
-    m_summaryLabel->setStyleSheet(QStringLiteral("font-weight: bold;"));
+    m_summaryLabel->setStyleSheet(QStringLiteral("font-weight: 700;"));
 
     // --- Assemblage de la page ---
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
@@ -405,12 +434,24 @@ void TransactionsWidget::onDelete()
     if (box.clickedButton() != confirmButton)
         return;
 
-    for (const qint64 id : ids) {
-        if (!m_db->deleteTransaction(id)) {
+    // Copie des transactions à supprimer, pour pouvoir les restaurer (Ctrl+Z).
+    QList<Transaction> backup;
+    const QList<Transaction> all = m_db->transactions();
+    for (const Transaction &t : all) {
+        if (ids.contains(t.id))
+            backup.append(t);
+    }
+
+    QList<Transaction> deleted;
+    for (const Transaction &t : backup) {
+        if (!m_db->deleteTransaction(t.id)) {
             QMessageBox::warning(this, tr("Suppression impossible"), m_db->lastError());
             break;
         }
+        deleted.append(t);
     }
+    m_lastDeleted = deleted;
+    m_undoButton->setEnabled(!deleted.isEmpty());
 }
 
 // La base a changé : on recharge les listes de filtres, puis le tableau.
