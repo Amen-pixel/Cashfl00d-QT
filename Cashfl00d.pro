@@ -38,7 +38,8 @@ SOURCES += \
     src/ui/transactionswidget.cpp \
     src/utils/alertebudget.cpp \
     src/utils/formatage.cpp \
-    src/utils/formatutils.cpp
+    src/utils/formatutils.cpp \
+    src/utils/demodata.cpp
 
 HEADERS += \
     src/ui/analysepage.h \
@@ -68,7 +69,8 @@ HEADERS += \
     src/ui/transactionswidget.h \
     src/utils/alertebudget.h \
     src/utils/formatage.h \
-    src/utils/formatutils.h
+    src/utils/formatutils.h \
+    src/utils/demodata.h
 
 RESOURCES += src/ressources.qrc
 DISTFILES += src/database/schema.sql

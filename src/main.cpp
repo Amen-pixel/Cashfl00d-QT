@@ -1,6 +1,7 @@
 #include "database/databasemanager.h"
 #include "ui/mainwindow.h"
 #include "utils/alertebudget.h"
+#include "utils/demodata.h"
 #include "utils/theme.h"
 
 #include <QApplication>
@@ -23,6 +24,8 @@ int main(int argc, char *argv[])
         QMessageBox::critical(nullptr, "Erreur", gestionnaire.lastError());
         return 1;
     }
+
+    DemoData::seedIfFirstLaunch(&gestionnaire);
 
     MainWindow fenetre(&gestionnaire);   // déclarée avant l'alerte (ordre de destruction)
     alertebudget alerte(&gestionnaire);
