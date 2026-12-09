@@ -1,6 +1,7 @@
 #include "settingspage.h"
 
 #include "databasemanager.h"
+#include "demodata.h"
 #include "importexport.h"
 #include "reportexporter.h"
 #include "theme.h"
@@ -11,6 +12,7 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 
 SettingsPage::SettingsPage(DatabaseManager *db, QWidget *parent)
@@ -22,6 +24,10 @@ SettingsPage::SettingsPage(DatabaseManager *db, QWidget *parent)
     QVBoxLayout *themeLayout = new QVBoxLayout(themeBox);
     themeLayout->addWidget(m_darkCheck);
     connect(m_darkCheck, &QCheckBox::toggled, this, [](bool dark) { Theme::instance().setDark(dark); });
+    connect(&Theme::instance(), &Theme::changed, this, [this]() {
+        QSignalBlocker blocker(m_darkCheck);
+        m_darkCheck->setChecked(Theme::instance().isDark());
+    });
 
     QGroupBox *dataBox = new QGroupBox(tr("Import / export et rapport"), this);
     QPushButton *exportCsv = new QPushButton(tr("Exporter en CSV"), dataBox);
@@ -29,6 +35,8 @@ SettingsPage::SettingsPage(DatabaseManager *db, QWidget *parent)
     QPushButton *exportJson = new QPushButton(tr("Exporter en JSON"), dataBox);
     QPushButton *importJson = new QPushButton(tr("Importer un JSON"), dataBox);
     QPushButton *report = new QPushButton(tr("Générer le rapport PDF"), dataBox);
+    QPushButton *demo = new QPushButton(tr("Charger les données de démonstration"), dataBox);
+    demo->setObjectName(QStringLiteral("warnButton"));
     exportCsv->setObjectName(QStringLiteral("infoButton"));
     exportJson->setObjectName(QStringLiteral("infoButton"));
     importCsv->setObjectName(QStringLiteral("violetButton"));
@@ -43,6 +51,7 @@ SettingsPage::SettingsPage(DatabaseManager *db, QWidget *parent)
     row1->addStretch();
     QHBoxLayout *row2 = new QHBoxLayout;
     row2->addWidget(report);
+    row2->addWidget(demo);
     row2->addStretch();
     QLabel *hint = new QLabel(
         tr("Le CSV (séparateur « ; ») s'ouvre dans Excel. À l'import, les comptes et catégories "
@@ -58,6 +67,13 @@ SettingsPage::SettingsPage(DatabaseManager *db, QWidget *parent)
     connect(importCsv, &QPushButton::clicked, this, [this]() { ImportExport::importCsvDialog(m_db, this); });
     connect(exportJson, &QPushButton::clicked, this, [this]() { ImportExport::exportJsonDialog(m_db, this); });
     connect(importJson, &QPushButton::clicked, this, [this]() { ImportExport::importJsonDialog(m_db, this); });
+    connect(demo, &QPushButton::clicked, this, [this]() {
+        if (DemoData::seed(m_db))
+            QMessageBox::information(this, tr("Démonstration"), tr("Les données de démonstration ont été chargées."));
+        else
+            QMessageBox::information(this, tr("Démonstration"),
+                                     tr("Des comptes existent déjà. Utilisez d'abord « Réinitialiser toutes les données »."));
+    });
     connect(report, &QPushButton::clicked, this, [this]() { ReportExporter::exportPdfDialog(m_db, this); });
 
     QGroupBox *dangerBox = new QGroupBox(tr("Zone dangereuse"), this);
@@ -97,7 +113,7 @@ void SettingsPage::resetData()
 
     if (m_db->resetAllData())
         QMessageBox::information(this, tr("Réinitialisation"),
-                                 tr("Les données ont été réinitialisées. Les catégories par défaut ont été recréées."));
+                                 tr("Les données ont été réinitialisées : l'application est vide, prête à être testée depuis zéro."));
     else
         QMessageBox::warning(this, tr("Réinitialisation impossible"), m_db->lastError());
 }

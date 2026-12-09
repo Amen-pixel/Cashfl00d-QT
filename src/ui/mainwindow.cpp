@@ -14,6 +14,7 @@
 #include "reportexporter.h"
 #include "settingspage.h"
 #include "statsengine.h"
+#include "theme.h"
 #include "transactionswidget.h"
 
 #include <QHBoxLayout>
@@ -84,6 +85,23 @@ MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
     sideLayout->addWidget(reportButton);
 
     sideLayout->addStretch();
+
+    QPushButton *themeButton = new QPushButton(sidebar);
+    themeButton->setObjectName(QStringLiteral("navButton"));
+    themeButton->setCursor(Qt::PointingHandCursor);
+    themeButton->setToolTip(QStringLiteral("Ctrl+T"));
+    auto updateThemeText = [themeButton]() {
+        themeButton->setText(Theme::instance().isDark() ? QStringLiteral("Passer au thème clair")
+                                                        : QStringLiteral("Passer au thème sombre"));
+    };
+    updateThemeText();
+    auto toggleTheme = []() { Theme::instance().setDark(!Theme::instance().isDark()); };
+    connect(themeButton, &QPushButton::clicked, this, toggleTheme);
+    connect(&Theme::instance(), &Theme::changed, themeButton, updateThemeText);
+    connect(new QShortcut(QKeySequence(QStringLiteral("Ctrl+T")), this), &QShortcut::activated, this, toggleTheme);
+    sideLayout->addWidget(themeButton);
+    sideLayout->addSpacing(6);
+
     m_gauge = new GaugeWidget(sidebar);
     sideLayout->addWidget(m_gauge);
 
