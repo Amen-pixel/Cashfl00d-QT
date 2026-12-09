@@ -838,6 +838,151 @@ bool DatabaseManager::deleteTransaction(qint64 id)
 
 
 // =====================================================================
+//  Transactions récurrentes
+// =====================================================================
+
+QList<RecurringTransaction> DatabaseManager::recurringTransactions()
+{
+    QList<RecurringTransaction> result;
+    if (!prepareOperation())
+        return result;
+
+    QSqlQuery query(db());
+    if (!query.exec(QStringLiteral(
+            "SELECT id, account_id, category_id, type, amount_fcfa, day_of_month, "
+            "description, last_applied_month "
+            "FROM recurring_transactions ORDER BY day_of_month, id"))) {
+        failQuery(query);
+        return result;
+    }
+    while (query.next()) {
+        RecurringTransaction r;
+        r.id = query.value(0).toLongLong();
+        r.accountId = query.value(1).toLongLong();
+        r.categoryId = idFromVariant(query.value(2));
+        r.type = typeFromDb(query.value(3).toString());
+        r.amountFcfa = query.value(4).toLongLong();
+        r.dayOfMonth = query.value(5).toInt();
+        r.description = query.value(6).toString();
+        r.lastAppliedMonth = query.value(7).toString();
+        result.append(r);
+    }
+    return result;
+}
+
+qint64 DatabaseManager::addRecurring(const RecurringTransaction &recurring)
+{
+    if (!prepareOperation())
+        return -1;
+    if (recurring.amountFcfa <= 0) {
+        fail(QStringLiteral("Le montant doit être un entier strictement positif (en FCFA)."));
+        return -1;
+    }
+    if (recurring.accountId <= 0) {
+        fail(QStringLiteral("Choisissez un compte."));
+        return -1;
+    }
+    if (recurring.dayOfMonth < 1 || recurring.dayOfMonth > 31) {
+        fail(QStringLiteral("Le jour du mois doit être compris entre 1 et 31."));
+        return -1;
+    }
+
+    QSqlQuery query(db());
+    query.prepare(QStringLiteral(
+        "INSERT INTO recurring_transactions "
+        "(account_id, category_id, type, amount_fcfa, day_of_month, description) "
+        "VALUES (?, ?, ?, ?, ?, ?)"));
+    query.addBindValue(recurring.accountId);
+    query.addBindValue(recurring.categoryId > 0 ? QVariant(recurring.categoryId) : QVariant());
+    query.addBindValue(typeToDb(recurring.type));
+    query.addBindValue(recurring.amountFcfa);
+    query.addBindValue(recurring.dayOfMonth);
+    query.addBindValue(recurring.description);
+    if (!query.exec()) {
+        failQuery(query);
+        return -1;
+    }
+    const qint64 newId = query.lastInsertId().toLongLong();
+    notifyChanged();
+    return newId;
+}
+
+bool DatabaseManager::deleteRecurring(qint64 id)
+{
+    if (!prepareOperation())
+        return false;
+    QSqlQuery query(db());
+    query.prepare(QStringLiteral("DELETE FROM recurring_transactions WHERE id = ?"));
+    query.addBindValue(id);
+    if (!execExpectingOneRow(query, QStringLiteral("Modèle récurrent introuvable.")))
+        return false;
+    notifyChanged();
+    return true;
+}
+
+int DatabaseManager::applyRecurring(const QDate &today, bool onlyDue)
+{
+    if (!prepareOperation())
+        return -1;
+
+    const QString month = today.toString(QStringLiteral("yyyy-MM"));
+    const QList<RecurringTransaction> templates = recurringTransactions();
+    if (templates.isEmpty())
+        return 0;
+
+    DbTransaction transaction(db());
+    if (!transaction.isActive()) {
+        failTransaction();
+        return -1;
+    }
+
+    int created = 0;
+    for (const RecurringTransaction &r : templates) {
+        if (r.lastAppliedMonth == month)
+            continue;                                   // déjà fait ce mois-ci
+        const int day = qMin(r.dayOfMonth, today.daysInMonth());
+        if (onlyDue && day > today.day())
+            continue;                                   // pas encore le jour
+
+        QSqlQuery insert(db());
+        insert.prepare(QStringLiteral(
+            "INSERT INTO transactions "
+            "(account_id, category_id, type, amount_fcfa, transaction_date, description) "
+            "VALUES (?, ?, ?, ?, ?, ?)"));
+        insert.addBindValue(r.accountId);
+        insert.addBindValue(r.categoryId > 0 ? QVariant(r.categoryId) : QVariant());
+        insert.addBindValue(typeToDb(r.type));
+        insert.addBindValue(r.amountFcfa);
+        insert.addBindValue(QDate(today.year(), today.month(), day).toString(Qt::ISODate));
+        insert.addBindValue(r.description);
+        if (!insert.exec()) {
+            failQuery(insert);
+            return -1;
+        }
+
+        QSqlQuery mark(db());
+        mark.prepare(QStringLiteral(
+            "UPDATE recurring_transactions SET last_applied_month = ? WHERE id = ?"));
+        mark.addBindValue(month);
+        mark.addBindValue(r.id);
+        if (!mark.exec()) {
+            failQuery(mark);
+            return -1;
+        }
+        ++created;
+    }
+
+    if (!transaction.commit()) {
+        failCommit();
+        return -1;
+    }
+    if (created > 0)
+        notifyChanged();
+    return created;
+}
+
+
+// =====================================================================
 //  Budgets
 // =====================================================================
 
@@ -1027,6 +1172,7 @@ bool DatabaseManager::resetAllData()
     // sqlite_sequence remet les compteurs d'identifiants à zéro.
     const QStringList deletions = {
         QStringLiteral("DELETE FROM transactions"),
+        QStringLiteral("DELETE FROM recurring_transactions"),
         QStringLiteral("DELETE FROM budget_categories"),
         QStringLiteral("DELETE FROM budgets"),
         QStringLiteral("DELETE FROM accounts"),

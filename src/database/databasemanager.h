@@ -95,6 +95,19 @@ struct TransactionFilter
     qint64          maxAmountFcfa = -1;         // -1 = pas de maximum
 };
 
+// Un modèle de transaction récurrente (loyer, salaire, abonnement...).
+struct RecurringTransaction
+{
+    qint64          id = -1;
+    qint64          accountId = -1;
+    qint64          categoryId = kNoId;
+    TransactionType type = TransactionType::Expense;
+    qint64          amountFcfa = 0;          // toujours POSITIF
+    int             dayOfMonth = 1;          // 1 à 31 (ramené au dernier jour du mois si besoin)
+    QString         description;
+    QString         lastAppliedMonth;        // 'AAAA-MM' ou vide : lecture seule
+};
+
 // Un budget : un plafond mensuel pour UNE ou PLUSIEURS catégories.
 struct Budget
 {
@@ -165,6 +178,17 @@ public:
     qint64 addTransaction(const Transaction &transaction);       // l'id de l'objet est ignoré
     bool   updateTransaction(const Transaction &transaction);    // utilise transaction.id
     bool   deleteTransaction(qint64 id);
+
+    // ----- Transactions récurrentes ----------------------------------
+    QList<RecurringTransaction> recurringTransactions();
+    qint64 addRecurring(const RecurringTransaction &recurring);   // l'id de l'objet est ignoré
+    bool   deleteRecurring(qint64 id);
+
+    // Crée, pour le mois de "today", les transactions des modèles qui n'ont
+    // pas encore été appliqués ce mois-ci. Si onlyDue vaut true, seuls les
+    // modèles dont le jour est déjà arrivé sont appliqués.
+    // Renvoie le nombre de transactions créées, ou -1 en cas d'erreur.
+    int    applyRecurring(const QDate &today, bool onlyDue);
 
     // ----- Budgets ---------------------------------------------------
     QList<Budget> budgets();                             // triés par nom
