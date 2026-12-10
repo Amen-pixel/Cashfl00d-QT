@@ -97,7 +97,7 @@ QListWidget::item:selected { background: @selection@; color: @text@; }
 /* ---------- Onglets (titres bien visibles) ---------- */
 QTabWidget::pane { border: 2px solid @border@; top: -2px; }
 QTabBar::tab {
-    background: @panel2@; color: @muted@; padding: 11px 26px; min-width: 90px;
+    background: @panel2@; color: @muted@; padding: 11px 26px; min-width: 130px;
     border: 2px solid @border@; border-bottom: none; margin-right: 4px; font-weight: 800;
 }
 QTabBar::tab:hover:!selected { color: @text@; background: @hover@; }
