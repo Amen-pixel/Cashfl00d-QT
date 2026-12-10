@@ -58,7 +58,7 @@ cashfl00d-qt/
 ├── Cashfl00d.pro           # fichier de projet qmake (Qt Creator)
 ├── src/
 │   ├── main.cpp
-│   ├── models/             # (prévu) — les structures sont pour l’instant dans database/databasemanager.h
+│   ├── ressources.qrc             # (prévu) — les structures sont pour l’instant dans database/databasemanager.h
 │   ├── database/           # DatabaseManager et accès aux données (SQLite)
 │   ├── ui/                 # fenêtres, dialogues et widgets
 │   └── utils/              # fonctions utilitaires (formats, dates, montants)
