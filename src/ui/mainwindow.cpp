@@ -91,8 +91,8 @@ MainWindow::MainWindow(DatabaseManager *db, QWidget *parent)
     themeButton->setCursor(Qt::PointingHandCursor);
     themeButton->setToolTip(QStringLiteral("Ctrl+T"));
     auto updateThemeText = [themeButton]() {
-        themeButton->setText(Theme::instance().isDark() ? QStringLiteral("Passer au thème clair")
-                                                        : QStringLiteral("Passer au thème sombre"));
+        themeButton->setText(Theme::instance().isDark() ? QStringLiteral("Mode clair")
+                                                        : QStringLiteral("Mode sombre"));
     };
     updateThemeText();
     auto toggleTheme = []() { Theme::instance().setDark(!Theme::instance().isDark()); };
