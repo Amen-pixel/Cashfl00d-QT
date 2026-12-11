@@ -5,7 +5,7 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
 ![Qt](https://img.shields.io/badge/Qt-Widgets-41CD52?logo=qt&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-QtSql-003B57?logo=sqlite&logoColor=white)
-![Statut](https://img.shields.io/badge/Statut-en%20développement-orange)
+![Statut](https://img.shields.io/badge/Statut-terminé-brightgreen)
 
 Projet de groupe réalisé dans le cadre de l'**épreuve pratique Qt 2026-2027**. Rendu prévu le **11 décembre 2026 à 23h59**.
 
@@ -26,18 +26,18 @@ Vocabulaire utilisé dans le projet :
 ## Fonctionnalités
 
 ### Obligatoires
-- [ ] **Transactions** : créer, modifier, supprimer et catégoriser
-- [ ] **Comptes** : créer, modifier, réorganiser et supprimer
-- [ ] **Budgets et catégories** : plafonds par catégorie, suivi et alertes de dépassement
-- [ ] **Recherche et filtrage** des transactions (texte, date, montant, catégorie)
-- [ ] **Réinitialisation** des données
+- [x] **Transactions** : créer, modifier, supprimer et catégoriser
+- [x] **Comptes** : créer, modifier, réorganiser et supprimer
+- [x] **Budgets et catégories** : plafonds par catégorie, suivi et alertes de dépassement
+- [x] **Recherche et filtrage** des transactions (texte, date, montant, catégorie)
+- [x] **Réinitialisation** des données
 
 ### Bonus envisagés
-- [ ] Tableau de bord avec graphiques (QtCharts)
-- [ ] Thème clair / sombre
-- [ ] Import / export CSV et JSON
-- [ ] Catégories personnalisables avec couleurs
-- [ ] Transactions récurrentes
+- [x] Tableau de bord avec graphiques (QtCharts)
+- [x] Thème clair / sombre
+- [x] Import / export CSV et JSON
+- [x] Catégories personnalisables avec couleurs
+- [x] Transactions récurrentes
 
 > Les cases seront cochées au fur et à mesure de l'avancement.
 
@@ -58,7 +58,7 @@ cashfl00d-qt/
 ├── Cashfl00d.pro           # fichier de projet qmake (Qt Creator)
 ├── src/
 │   ├── main.cpp
-│   ├── ressources.qrc             # (prévu) — les structures sont pour l’instant dans database/databasemanager.h
+│   ├── models/             # (prévu) — les structures sont pour l’instant dans database/databasemanager.h
 │   ├── database/           # DatabaseManager et accès aux données (SQLite)
 │   ├── ui/                 # fenêtres, dialogues et widgets
 │   └── utils/              # fonctions utilitaires (formats, dates, montants)
@@ -77,8 +77,8 @@ Tables prévues : `accounts`, `categories`, `transactions` (avec `account_id` et
 
 1. Cloner le dépôt :
    ```bash
-   git clone https://github.com/<organisation-ou-pseudo>/cashfl00d-qt.git
-   cd cashfl00d-qt
+   git clone https://github.com/Amen-pixel/Cashfl00d-QT.git
+   cd Cashfl00d-QT
    ```
 2. Ouvrir le fichier de projet dans **Qt Creator** (`Cashfl00d.pro`).
 3. Choisir un kit Qt (le même pour toute l’équipe), puis cliquer sur **Configurer le projet**.
@@ -88,10 +88,10 @@ Tables prévues : `accounts`, `categories`, `transactions` (avec `account_id` et
 
 | Membre | Rôle | Responsabilités |
 |---|---|---|
-| Membre 1 — *à compléter* | Lead technique et données | Base SQLite, `DatabaseManager`, CRUD de base, réinitialisation, fenêtre principale |
-| Membre 2 — *à compléter* | Transactions | Création, modification, suppression, catégorisation, recherche et filtrage |
-| Membre 3 — *à compléter* | Comptes et budgets | Comptes et réorganisation, catégories, plafonds, suivi des budgets |
-| Membre 4 — *à compléter* | Rapport, interface et bonus | Graphiques, thème, import/export, rapport (UML, manuel) |
+| Membre 1 — BLEME Angelin | Base de données | Base SQLite, `DatabaseManager`, CRUD de base, réinitialisation, fenêtre principale |
+| Membre 2 — QUENUM Amen | Transactions et bonus | Création, modification, suppression, catégorisation, recherche et filtrage, tous les bonus et fonctionnalités supplémentaires |
+| Membre 3 — HOUTCHOU Mariano | Comptes et budgets | Comptes et réorganisation, catégories, plafonds, suivi des budgets |
+| Membre 4 — ACAKPO Auzias | Rapport et interface | Rapport (diagrammes UML, manuel d'utilisation) |
 
 ## Travail en équipe avec Git
 
@@ -114,7 +114,7 @@ Tables prévues : `accounts`, `categories`, `transactions` (avec `account_id` et
 
 ## Rendu
 
-Archive `Groupe_XX.zip` contenant :
+Archive `Groupe_02.zip` contenant :
 - le **rapport** : membres, fonctionnalités, diagrammes UML (cas d'utilisation, classes, séquence) et manuel d'utilisation ;
 - le **dossier du projet Qt Creator** avec le code source complet, sans exécutables.
 
